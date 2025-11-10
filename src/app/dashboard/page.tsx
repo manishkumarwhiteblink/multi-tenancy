@@ -1,5 +1,6 @@
 import { getCurrentUser } from '@/lib/auth';
 import { redirect } from 'next/navigation';
+import SignaturePad from '@/components/SignaturePad';
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
@@ -80,15 +81,36 @@ export default async function DashboardPage() {
 
         {(user.role === 'owner' || user.role === 'admin') && (
           <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-xl font-bold mb-4">Settings</h2>
-            <a
-              href="/dashboard/settings"
-              className="inline-block bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
-            >
-              Manage Organization Settings
-            </a>
+            <h2 className="text-xl font-bold mb-4">Admin Actions</h2>
+            <div className="flex gap-3">
+              <a
+                href="/dashboard/settings"
+                className="inline-block bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+              >
+                Organization Settings
+              </a>
+              <a
+                href="/dashboard/members"
+                className="inline-block bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700"
+              >
+                Manage Members
+              </a>
+            </div>
           </div>
         )}
+
+        <div className="bg-white rounded-lg shadow p-6 mt-3">
+          <h2 className="text-xl font-bold mb-4">Projects</h2>
+          <p className="text-gray-600 mb-4">
+            Manage your projects and tasks with complete data isolation
+          </p>
+          <a
+            href="/dashboard/projects"
+            className="inline-block bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700"
+          >
+            View Projects
+          </a>
+        </div>
       </main>
     </div>
   );

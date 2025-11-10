@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import { prisma } from './db';
+import { prisma } from '@/lib/db';
 
 export async function getTenantFromRequest() {
   const headersList = await headers();

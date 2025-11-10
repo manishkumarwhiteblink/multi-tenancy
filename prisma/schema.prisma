@@ -19,16 +19,7 @@ model Tenant {
   
   users         User[]
   settings      TenantSettings?
-}
-
-model TenantSettings {
-  id        String  @id @default(cuid())
-  tenantId  String  @unique
-  tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  primaryColor   String @default("#3b82f6")
-  logoUrl        String?
-  allowSignup    Boolean @default(true)
+  projects      Project[]
 }
 
 model User {
@@ -44,10 +35,23 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   
-  sessions      Session[]
+  sessions         Session[]
+  createdProjects  Project[] @relation("ProjectCreator")
+  createdTasks     Task[] @relation("TaskCreator")
+  assignedTasks    Task[] @relation("TaskAssignee")
   
   @@unique([email, tenantId])
   @@index([tenantId])
+}
+
+model TenantSettings {
+  id        String  @id @default(cuid())
+  tenantId  String  @unique
+  tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  primaryColor   String @default("#3b82f6")
+  logoUrl        String?
+  allowSignup    Boolean @default(true)
 }
 
 model Session {
@@ -60,4 +64,45 @@ model Session {
   
   @@index([userId])
   @@index([token])
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  status      String   @default("active") // active, archived, completed
+  priority    String   @default("medium") // low, medium, high
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy   User     @relation("ProjectCreator", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  tasks       Task[]
+  
+  @@index([tenantId])
+  @@index([createdById])
+}
+
+model Task {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  status      String   @default("todo") // todo, in_progress, done
+  priority    String   @default("medium") // low, medium, high
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignedToId String?
+  assignedTo  User?    @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById String
+  createdBy   User     @relation("TaskCreator", fields: [createdById], references: [id])
+  tenantId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([projectId])
+  @@index([assignedToId])
+  @@index([createdById])
+  @@index([tenantId])
 }

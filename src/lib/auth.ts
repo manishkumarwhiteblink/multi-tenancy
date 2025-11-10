@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
-import { prisma } from './db';
+import { prisma } from '@/lib/db';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-change-me';
 const TOKEN_EXPIRY = '7d';
